@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 钱包记账图标，居中置于自适应图标安全区（中心 72dp） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,36h40a6,6 0 0 1 6,6v24a6,6 0 0 1 -6,6H34a6,6 0 0 1 -6,-6V42a6,6 0 0 1 6,-6z" />
+    <path
+        android:fillColor="#6750A4"
+        android:pathData="M28,44h48v6H28z" />
+    <path
+        android:fillColor="#6750A4"
+        android:pathData="M66,53m-3.5,0a3.5,3.5 0 1 0 7,0a3.5,3.5 0 1 0 -7,0" />
+</vector>
