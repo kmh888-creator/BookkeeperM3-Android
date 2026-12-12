@@ -1,2 +1,61 @@
-# BookkeeperM3-Android
-Material 3 风格记账本 Android 版（Jetpack Compose）——与 iOS 仓库 BookkeeperM3-iOS 相互独立
+# 记账本 · Material 3（Android）
+
+Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第三方 UI 库、无 emoji 图标，所有图标均为矢量（`ImageVector` / VectorDrawable）。
+
+> 本仓库与 iOS 仓库 [BookkeeperM3-iOS](https://github.com/kmh888-creator/BookkeeperM3-iOS) **相互独立**，两边的构建产物、发布标签、代码互不干扰。
+
+## 下载
+
+四个迭代版本的 APK 都在 [Releases](https://github.com/kmh888-creator/BookkeeperM3-Android/releases) 里，均为 debug 签名，安装即用。
+
+| 版本 | 文件 | 变更 |
+| --- | --- | --- |
+| v1 | `BookkeeperM3-Android-v1.apk` | 初始版：收支记账、分类、账户、币种、Material 3 界面 |
+| v2 | `BookkeeperM3-Android-v2.apk` | 新增「常用商品」板块；记账页新增常用商品快捷区 |
+| v3 | `BookkeeperM3-Android-v3.apk` | 账单条目点击查看详情；常用商品去掉支付方式与购买人 |
+| v4 | `BookkeeperM3-Android-v4.apk` | 详情页支付方式显示品牌图标；新增归档导出/导入（最新） |
+
+## 功能
+
+- **记账**：支出 / 收入，金额、分类、支付账户、币种一次录完；账户已保存时可从列表选择
+- **常用商品**：把常买的东西存成模板，记账时一键带入，不用重复填
+- **账单详情**：点任意一笔查看完整信息，支付方式带微信 / 支付宝品牌图标
+- **账户**：现金、银行卡（可选银行、尾号）、微信、支付宝、羊城通，支持多币种
+- **归档**：导出的 `.m3bk` 文件可在另一台装了本 App 的设备上导入，合并读取全部账目、账户与常用商品
+
+## 工程结构
+
+```
+app/src/main/java/com/m3/bookkeeper/
+├── MainActivity.kt   # 数据模型、SharedPreferences 存储、AppRoot、账单列表
+├── Screens.kt        # 汇总卡片、账单行、详情弹层、统计面板
+└── Sheets.kt         # 账户列表与编辑表单、常用商品列表与表单、记账表单
+```
+
+拆分说明：三个文件同属 `com.m3.bookkeeper` 包，互相引用无需 import；`CategoryInfo` / `CurrencyInfo`、`ExpenseCategories` / `IncomeCategories` / `Currencies` / `Banks`、`FreqItem.toEntry`、`categoryIcon` 因跨文件使用已改为包内公开。
+
+## 技术栈
+
+| 项 | 版本 |
+| --- | --- |
+| Kotlin | 1.9.23 |
+| AGP | 8.1.4 |
+| Gradle | 8.2.1 |
+| Compose BOM | 2024.02.02 |
+| material3 | 1.2.1 |
+| minSdk / targetSdk | 24 / 34 |
+
+## 本地编译
+
+```bash
+# 需要 JDK 17 与 Android SDK 34
+export ANDROID_HOME=/path/to/android-sdk
+gradle assembleDebug --offline
+# 产物：app/build/outputs/apk/debug/app-debug.apk
+```
+
+存储用 `SharedPreferences` 保存 JSON，无数据库、无网络权限（仅归档导出/导入用到 FileProvider 与系统文件选择器）。
+
+## 数据与隐私
+
+所有数据只存在设备本地，不上传、不联网、无统计埋点。
