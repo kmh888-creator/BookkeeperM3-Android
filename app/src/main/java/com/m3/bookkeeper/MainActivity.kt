@@ -107,7 +107,7 @@ data class Entry(
 data class Account(
     val id: Long,
     val name: String,
-    val type: String,      // bank / wechat / alipay / yangchengtong
+    val type: String,      // bank / wechat / alipay
     val bank: String,
     val last4: String,
     val currency: String
@@ -124,8 +124,8 @@ data class FreqItem(
     val note: String
 )
 
-private data class CategoryInfo(val name: String, val icon: ImageVector)
-private data class CurrencyInfo(val code: String, val symbol: String, val label: String)
+data class CategoryInfo(val name: String, val icon: ImageVector)
+data class CurrencyInfo(val code: String, val symbol: String, val label: String)
 
 // ---------- Material 3 基准配色 ----------
 private val LightColors = lightColorScheme(
@@ -177,7 +177,7 @@ private val DarkColors = darkColorScheme(
 )
 
 // ---------- 分类 / 币种 / 银行 ----------
-private val ExpenseCategories = listOf(
+val ExpenseCategories = listOf(
     CategoryInfo("餐饮", Icons.Filled.Restaurant),
     CategoryInfo("交通", Icons.Filled.DirectionsCar),
     CategoryInfo("购物", Icons.Filled.ShoppingBag),
@@ -185,14 +185,14 @@ private val ExpenseCategories = listOf(
     CategoryInfo("娱乐", Icons.Filled.SportsEsports),
     CategoryInfo("其他", Icons.Filled.Category)
 )
-private val IncomeCategories = listOf(
+val IncomeCategories = listOf(
     CategoryInfo("工资", Icons.Filled.Payments),
     CategoryInfo("兼职", Icons.AutoMirrored.Filled.TrendingUp),
     CategoryInfo("红包", Icons.Filled.CardGiftcard),
     CategoryInfo("其他", Icons.AutoMirrored.Filled.Label)
 )
 
-private val Currencies = listOf(
+val Currencies = listOf(
     CurrencyInfo("CNY", "¥", "人民币"),
     CurrencyInfo("USD", "$", "美元"),
     CurrencyInfo("HKD", "HK$", "港币"),
@@ -200,7 +200,7 @@ private val Currencies = listOf(
     CurrencyInfo("EUR", "€", "欧元")
 )
 
-private val Banks = listOf(
+val Banks = listOf(
     "工商银行", "建设银行", "农业银行", "中国银行",
     "招商银行", "交通银行", "邮储银行", "中信银行", "浦发银行", "其他"
 )
@@ -628,3 +628,4 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
         )
     }
 }
+
