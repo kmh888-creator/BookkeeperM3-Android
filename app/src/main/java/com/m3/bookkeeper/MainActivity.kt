@@ -107,7 +107,7 @@ data class Entry(
 data class Account(
     val id: Long,
     val name: String,
-    val type: String,      // bank / wechat / alipay
+    val type: String,      // bank / wechat / alipay / yangchengtong
     val bank: String,
     val last4: String,
     val currency: String
@@ -365,5 +365,266 @@ class MainActivity : ComponentActivity() {
                 AppRoot()
             }
         }
+    }
+}
+
+@Composable
+fun AppRoot() {
+    val context = LocalContext.current
+    val entries = remember { mutableStateListOf<Entry>().apply { addAll(loadEntries(context)) } }
+    val accounts = remember { mutableStateListOf<Account>().apply { addAll(loadAccounts(context)) } }
+    val freqItems = remember { mutableStateListOf<FreqItem>().apply { addAll(loadFreqItems(context)) } }
+    var tab by remember { mutableStateOf(0) }
+    var showEntrySheet by remember { mutableStateOf(false) }
+    var showAccountSheet by remember { mutableStateOf(false) }
+    var showFreqSheet by remember { mutableStateOf(false) }
+
+    fun persistEntries() = saveEntries(context, entries)
+    fun persistAccounts() = saveAccounts(context, accounts)
+    fun persistFreq() = saveFreqItems(context, freqItems)
+
+    fun exportArchive() {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        fun raw(key: String) = JSONArray(prefs.getString(key, "[]") ?: "[]")
+        val archive = JSONObject().apply {
+            put("version", 1)
+            put("exportedAt", SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date()))
+            put("entries", raw(KEY_ENTRIES))
+            put("accounts", raw(KEY_ACCOUNTS))
+            put("freqItems", raw(KEY_FREQ))
+        }
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.getDefault()).format(Date())
+        val file = File(dir, "bookkeeper-$stamp.json")
+        file.writeText(archive.toString(), Charsets.UTF_8)
+        val uri = FileProvider.getUriForFile(context, "com.m3.bookkeeper.fileprovider", file)
+        val share = Intent(Intent.ACTION_SEND).apply {
+            type = "application/json"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(share, "导出记账归档"))
+    }
+
+    fun importArchive(json: String) {
+        val o = JSONObject(json)
+        var base = System.currentTimeMillis()
+        val entryArr = o.optJSONArray("entries") ?: JSONArray()
+        for (i in 0 until entryArr.length()) {
+            val e = entryArr.getJSONObject(i)
+            entries.add(
+                Entry(
+                    id = base + i,
+                    category = e.optString("category"),
+                    product = e.optString("product", ""),
+                    buyer = e.optString("buyer", ""),
+                    accountId = e.optString("accountId", ""),
+                    currency = e.optString("currency", "CNY"),
+                    amount = e.getDouble("amount"),
+                    isIncome = e.getBoolean("isIncome"),
+                    note = e.optString("note", ""),
+                    date = e.optString("date", "")
+                )
+            )
+        }
+        base += 100000
+        val accArr = o.optJSONArray("accounts") ?: JSONArray()
+        for (i in 0 until accArr.length()) {
+            val a = accArr.getJSONObject(i)
+            accounts.add(
+                Account(
+                    id = base + i,
+                    name = a.optString("name", ""),
+                    type = a.optString("type", "bank"),
+                    bank = a.optString("bank", ""),
+                    last4 = a.optString("last4", ""),
+                    currency = a.optString("currency", "CNY")
+                )
+            )
+        }
+        base += 100000
+        val fArr = o.optJSONArray("freqItems") ?: JSONArray()
+        for (i in 0 until fArr.length()) {
+            val f = fArr.getJSONObject(i)
+            freqItems.add(
+                FreqItem(
+                    id = base + i,
+                    name = f.optString("name", ""),
+                    category = f.optString("category"),
+                    currency = f.optString("currency", "CNY"),
+                    amount = f.getDouble("amount"),
+                    isIncome = f.getBoolean("isIncome"),
+                    note = f.optString("note", "")
+                )
+            )
+        }
+        persistEntries()
+        persistAccounts()
+        persistFreq()
+    }
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        when (tab) {
+                            0 -> "记账本"
+                            1 -> "收支统计"
+                            2 -> "常用商品"
+                            else -> "账户"
+                        }
+                    )
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            )
+        },
+        floatingActionButton = {
+            when (tab) {
+                0 -> FloatingActionButton(onClick = { showEntrySheet = true }) {
+                    Icon(Icons.Outlined.Add, contentDescription = "记一笔")
+                }
+                2 -> FloatingActionButton(onClick = { showFreqSheet = true }) {
+                    Icon(Icons.Outlined.Add, contentDescription = "添加常用商品")
+                }
+                3 -> FloatingActionButton(onClick = { showAccountSheet = true }) {
+                    Icon(Icons.Outlined.Add, contentDescription = "添加账户")
+                }
+            }
+        },
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
+                    selected = tab == 0,
+                    onClick = { tab = 0 },
+                    icon = { Icon(Icons.Filled.Bookmark, contentDescription = "账单") },
+                    label = { Text("账单") }
+                )
+                NavigationBarItem(
+                    selected = tab == 1,
+                    onClick = { tab = 1 },
+                    icon = { Icon(Icons.Filled.BarChart, contentDescription = "统计") },
+                    label = { Text("统计") }
+                )
+                NavigationBarItem(
+                    selected = tab == 2,
+                    onClick = { tab = 2 },
+                    icon = { Icon(Icons.Filled.Star, contentDescription = "常用") },
+                    label = { Text("常用") }
+                )
+                NavigationBarItem(
+                    selected = tab == 3,
+                    onClick = { tab = 3 },
+                    icon = { Icon(Icons.Filled.AccountBalanceWallet, contentDescription = "账户") },
+                    label = { Text("账户") }
+                )
+            }
+        }
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (tab) {
+                0 -> BillList(entries = entries, accounts = accounts, onDelete = { id ->
+                    entries.removeAll { it.id == id }
+                    persistEntries()
+                })
+                1 -> StatsPanel(entries = entries)
+                2 -> FreqList(
+                    freqItems = freqItems,
+                    onDelete = { id ->
+                        freqItems.removeAll { it.id == id }
+                        persistFreq()
+                    },
+                    onRecord = { item ->
+                        entries.add(0, item.toEntry(accounts))
+                        persistEntries()
+                    }
+                )
+                else -> AccountList(
+                    accounts = accounts,
+                    onDelete = { id ->
+                        accounts.removeAll { it.id == id }
+                        persistAccounts()
+                    },
+                    onExport = { exportArchive() },
+                    onImport = { importArchive(it) }
+                )
+            }
+        }
+    }
+
+    if (showEntrySheet) {
+        EntrySheet(
+            accounts = accounts,
+            freqItems = freqItems,
+            onDismiss = { showEntrySheet = false },
+            onSave = { entry ->
+                entries.add(0, entry)
+                persistEntries()
+                showEntrySheet = false
+            }
+        )
+    }
+    if (showAccountSheet) {
+        AccountSheet(
+            onDismiss = { showAccountSheet = false },
+            onSave = { account ->
+                accounts.add(account)
+                persistAccounts()
+                showAccountSheet = false
+            }
+        )
+    }
+    if (showFreqSheet) {
+        FreqSheet(
+            onDismiss = { showFreqSheet = false },
+            onSave = { item ->
+                freqItems.add(item)
+                persistFreq()
+                showFreqSheet = false
+            }
+        )
+    }
+}
+
+// ---------- 账单 ----------
+@Composable
+fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> Unit) {
+    val income = entries.filter { it.isIncome }.sumOf { it.amount }
+    val expense = entries.filter { !it.isIncome }.sumOf { it.amount }
+    val accountMap = accounts.associateBy { it.id.toString() }
+    var detail by remember { mutableStateOf<Entry?>(null) }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
+    ) {
+        item { SummaryCard(income = income, expense = expense) }
+        if (entries.isEmpty()) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
+                    Text("还没有记录，点下方 + 记一笔", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        } else {
+            items(entries, key = { it.id }) { entry ->
+                EntryRow(
+                    entry = entry,
+                    account = accountMap[entry.accountId],
+                    onOpen = { detail = entry },
+                    onDelete = { onDelete(entry.id) }
+                )
+            }
+        }
+    }
+
+    detail?.let { current ->
+        EntryDetailSheet(
+            entry = current,
+            account = accountMap[current.accountId],
+            onDismiss = { detail = null }
+        )
     }
 }
