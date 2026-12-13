@@ -190,6 +190,9 @@ data class M3Theme(
     val lightSecondaryContainer: Color,
     val lightTertiary: Color,
     val lightTertiaryContainer: Color,
+    val lightBackground: Color,
+    val lightSurface: Color,
+    val lightSurfaceVariant: Color,
     val darkPrimary: Color,
     val darkOnPrimary: Color,
     val darkPrimaryContainer: Color,
@@ -197,7 +200,10 @@ data class M3Theme(
     val darkSecondary: Color,
     val darkSecondaryContainer: Color,
     val darkTertiary: Color,
-    val darkTertiaryContainer: Color
+    val darkTertiaryContainer: Color,
+    val darkBackground: Color,
+    val darkSurface: Color,
+    val darkSurfaceVariant: Color
 )
 
 val M3Themes = listOf(
@@ -207,10 +213,12 @@ val M3Themes = listOf(
         lightPrimaryContainer = Color(0xFFEADDFF), lightOnPrimaryContainer = Color(0xFF21005D),
         lightSecondary = Color(0xFF625B71), lightSecondaryContainer = Color(0xFFE8DEF8),
         lightTertiary = Color(0xFF7D5260), lightTertiaryContainer = Color(0xFFFFD8E4),
+        lightBackground = Color(0xFFFEF7FF), lightSurface = Color(0xFFFEF7FF), lightSurfaceVariant = Color(0xFFE7E0EC),
         darkPrimary = Color(0xFFD0BCFF), darkOnPrimary = Color(0xFF381E72),
         darkPrimaryContainer = Color(0xFF4F378B), darkOnPrimaryContainer = Color(0xFFEADDFF),
         darkSecondary = Color(0xFFCCC2DC), darkSecondaryContainer = Color(0xFF4A4458),
-        darkTertiary = Color(0xFFEFB8C8), darkTertiaryContainer = Color(0xFF633B48)
+        darkTertiary = Color(0xFFEFB8C8), darkTertiaryContainer = Color(0xFF633B48),
+        darkBackground = Color(0xFF141218), darkSurface = Color(0xFF141218), darkSurfaceVariant = Color(0xFF49454F)
     ),
     M3Theme(
         id = "blue", label = "海蓝",
@@ -218,10 +226,12 @@ val M3Themes = listOf(
         lightPrimaryContainer = Color(0xFFC4E7FF), lightOnPrimaryContainer = Color(0xFF001E2E),
         lightSecondary = Color(0xFF52606D), lightSecondaryContainer = Color(0xFFD6E4F3),
         lightTertiary = Color(0xFF6A5C7E), lightTertiaryContainer = Color(0xFFEEDDFF),
+        lightBackground = Color(0xFFF3F8FC), lightSurface = Color(0xFFF3F8FC), lightSurfaceVariant = Color(0xFFDCE7EE),
         darkPrimary = Color(0xFF80CFFF), darkOnPrimary = Color(0xFF00344B),
         darkPrimaryContainer = Color(0xFF004B6C), darkOnPrimaryContainer = Color(0xFFC4E7FF),
         darkSecondary = Color(0xFFBAD4F0), darkSecondaryContainer = Color(0xFF3B4955),
-        darkTertiary = Color(0xFFD6BEFF), darkTertiaryContainer = Color(0xFF514463)
+        darkTertiary = Color(0xFFD6BEFF), darkTertiaryContainer = Color(0xFF514463),
+        darkBackground = Color(0xFF0F1418), darkSurface = Color(0xFF0F1418), darkSurfaceVariant = Color(0xFF3B464E)
     ),
     M3Theme(
         id = "teal", label = "青绿",
@@ -229,10 +239,12 @@ val M3Themes = listOf(
         lightPrimaryContainer = Color(0xFF9CF1F3), lightOnPrimaryContainer = Color(0xFF002022),
         lightSecondary = Color(0xFF4A6363), lightSecondaryContainer = Color(0xFFCCE8E7),
         lightTertiary = Color(0xFF4D6176), lightTertiaryContainer = Color(0xFFD3E5FF),
+        lightBackground = Color(0xFFF1FBF9), lightSurface = Color(0xFFF1FBF9), lightSurfaceVariant = Color(0xFFD7E9E7),
         darkPrimary = Color(0xFF80D8DC), darkOnPrimary = Color(0xFF003638),
         darkPrimaryContainer = Color(0xFF004F52), darkOnPrimaryContainer = Color(0xFF9CF1F3),
         darkSecondary = Color(0xFFB0CCCB), darkSecondaryContainer = Color(0xFF334B4B),
-        darkTertiary = Color(0xFFB3C9E8), darkTertiaryContainer = Color(0xFF35485C)
+        darkTertiary = Color(0xFFB3C9E8), darkTertiaryContainer = Color(0xFF35485C),
+        darkBackground = Color(0xFF0D1515), darkSurface = Color(0xFF0D1515), darkSurfaceVariant = Color(0xFF354847)
     ),
     M3Theme(
         id = "amber", label = "暖橙",
@@ -240,10 +252,12 @@ val M3Themes = listOf(
         lightPrimaryContainer = Color(0xFFFFDDB9), lightOnPrimaryContainer = Color(0xFF2D1600),
         lightSecondary = Color(0xFF73593A), lightSecondaryContainer = Color(0xFFFFDDB9),
         lightTertiary = Color(0xFF8B5155), lightTertiaryContainer = Color(0xFFFFDAD8),
+        lightBackground = Color(0xFFFFF8F2), lightSurface = Color(0xFFFFF8F2), lightSurfaceVariant = Color(0xFFF3E2D2),
         darkPrimary = Color(0xFFFFB973), darkOnPrimary = Color(0xFF4C2800),
         darkPrimaryContainer = Color(0xFF6B3C00), darkOnPrimaryContainer = Color(0xFFFFDDB9),
         darkSecondary = Color(0xFFE2C098), darkSecondaryContainer = Color(0xFF5B4228),
-        darkTertiary = Color(0xFFF2B2B5), darkTertiaryContainer = Color(0xFF703B3F)
+        darkTertiary = Color(0xFFF2B2B5), darkTertiaryContainer = Color(0xFF703B3F),
+        darkBackground = Color(0xFF17120B), darkSurface = Color(0xFF17120B), darkSurfaceVariant = Color(0xFF4A3F31)
     )
 )
 
@@ -253,12 +267,14 @@ fun schemeFor(themeId: String, dark: Boolean): ColorScheme {
         primary = t.darkPrimary, onPrimary = t.darkOnPrimary,
         primaryContainer = t.darkPrimaryContainer, onPrimaryContainer = t.darkOnPrimaryContainer,
         secondary = t.darkSecondary, secondaryContainer = t.darkSecondaryContainer,
-        tertiary = t.darkTertiary, tertiaryContainer = t.darkTertiaryContainer
+        tertiary = t.darkTertiary, tertiaryContainer = t.darkTertiaryContainer,
+        background = t.darkBackground, surface = t.darkSurface, surfaceVariant = t.darkSurfaceVariant
     ) else LightColors.copy(
         primary = t.lightPrimary, onPrimary = t.lightOnPrimary,
         primaryContainer = t.lightPrimaryContainer, onPrimaryContainer = t.lightOnPrimaryContainer,
         secondary = t.lightSecondary, secondaryContainer = t.lightSecondaryContainer,
-        tertiary = t.lightTertiary, tertiaryContainer = t.lightTertiaryContainer
+        tertiary = t.lightTertiary, tertiaryContainer = t.lightTertiaryContainer,
+        background = t.lightBackground, surface = t.lightSurface, surfaceVariant = t.lightSurfaceVariant
     )
 }
 
@@ -419,7 +435,7 @@ private fun loadFreqItems(context: Context): MutableList<FreqItem> {
             FreqItem(
                 id = o.getLong("id"),
                 name = o.optString("name", ""),
-                category = o.optString("category"),
+                category = o.optString("category", ""),
                 currency = o.optString("currency", "CNY"),
                 amount = o.getDouble("amount"),
                 isIncome = o.getBoolean("isIncome"),
@@ -552,7 +568,7 @@ fun AppRoot(themeId: String, onThemeChange: (String) -> Unit) {
                 FreqItem(
                     id = base + i,
                     name = f.optString("name", ""),
-                    category = f.optString("category"),
+                    category = f.optString("category", ""),
                     currency = f.optString("currency", "CNY"),
                     amount = f.getDouble("amount"),
                     isIncome = f.getBoolean("isIncome"),
