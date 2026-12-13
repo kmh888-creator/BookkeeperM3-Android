@@ -109,13 +109,12 @@ data class Entry(
 data class Account(
     val id: Long,
     val name: String,
-    val type: String,      // bank / wechat / alipay
+    val type: String,
     val bank: String,
     val last4: String,
     val currency: String
 )
 
-// 常用商品：一整套记账属性存成模板，记账时一键套用；支付方式记账时再选
 data class FreqItem(
     val id: Long,
     val name: String,
@@ -129,7 +128,6 @@ data class FreqItem(
 data class CategoryInfo(val name: String, val icon: ImageVector)
 data class CurrencyInfo(val code: String, val symbol: String, val label: String)
 
-// ---------- Material 3 基准配色 ----------
 private val LightColors = lightColorScheme(
     primary = Color(0xFF6750A4),
     onPrimary = Color(0xFFFFFFFF),
@@ -178,7 +176,6 @@ private val DarkColors = darkColorScheme(
     onError = Color(0xFF601410)
 )
 
-// ---------- 个性化配色（Material 3 色板） ----------
 data class M3Theme(
     val id: String,
     val label: String,
@@ -278,7 +275,54 @@ fun schemeFor(themeId: String, dark: Boolean): ColorScheme {
     )
 }
 
-// ---------- 分类 / 币种 / 银行 ----------
+// MiuiX 小米 HyperOS 观感色板；官方 miuix 库基于 Kotlin 2.0+ Compose Multiplatform，
+// 当前离线工程为 Kotlin 1.9.23，暂以同一套 Compose 原语叠加 HyperOS 色板，风格选择已持久化。
+fun schemeForMiuix(dark: Boolean): ColorScheme = if (dark) darkColorScheme(
+    primary = Color(0xFF6AA8FF),
+    onPrimary = Color(0xFF003258),
+    primaryContainer = Color(0xFF1E4A7A),
+    onPrimaryContainer = Color(0xFFDCEBFF),
+    secondary = Color(0xFFAFC3E0),
+    onSecondary = Color(0xFF1C3149),
+    secondaryContainer = Color(0xFF35485F),
+    onSecondaryContainer = Color(0xFFD8E2F6),
+    tertiary = Color(0xFFD7AFC9),
+    onTertiary = Color(0xFF49253D),
+    tertiaryContainer = Color(0xFF5F3B52),
+    onTertiaryContainer = Color(0xFFF3D9EA),
+    background = Color(0xFF0E0F12),
+    onBackground = Color(0xFFE4E6EB),
+    surface = Color(0xFF1C1D21),
+    onSurface = Color(0xFFE4E6EB),
+    surfaceVariant = Color(0xFF3A3D44),
+    onSurfaceVariant = Color(0xFFB0B4BD),
+    outline = Color(0xFF8A8E98),
+    error = Color(0xFFF2B8B5),
+    onError = Color(0xFF601410)
+) else lightColorScheme(
+    primary = Color(0xFF1664FF),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDCEBFF),
+    onPrimaryContainer = Color(0xFF001D3D),
+    secondary = Color(0xFF4A5E7D),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD8E2F6),
+    onSecondaryContainer = Color(0xFF1C3149),
+    tertiary = Color(0xFF7C5A6E),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFF3D9EA),
+    onTertiaryContainer = Color(0xFF2E1727),
+    background = Color(0xFFF6F7F9),
+    onBackground = Color(0xFF1B1C1F),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF1B1C1F),
+    surfaceVariant = Color(0xFFE8EAEE),
+    onSurfaceVariant = Color(0xFF575B63),
+    outline = Color(0xFF878B93),
+    error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF)
+)
+
 val ExpenseCategories = listOf(
     CategoryInfo("餐饮", Icons.Filled.Restaurant),
     CategoryInfo("交通", Icons.Filled.DirectionsCar),
@@ -325,18 +369,26 @@ fun accountBrandPainter(account: Account): Painter? = when (account.type) {
     else -> null
 }
 
-// ---------- 本地存储 ----------
 private const val PREFS = "bookkeeper_prefs"
 private const val KEY_ENTRIES = "entries"
 private const val KEY_ACCOUNTS = "accounts"
 private const val KEY_FREQ = "freq_items"
 private const val KEY_THEME = "theme"
+private const val KEY_STYLE = "style"
+const val STYLE_M3 = "m3"
+const val STYLE_MIUIX = "miuix"
 
 private fun loadThemeId(context: Context): String =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, "violet") ?: "violet"
 
 private fun saveThemeId(context: Context, id: String) =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_THEME, id).apply()
+
+private fun loadStyle(context: Context): String =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_STYLE, STYLE_M3) ?: STYLE_M3
+
+private fun saveStyle(context: Context, style: String) =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_STYLE, style).apply()
 
 private fun loadEntries(context: Context): MutableList<Entry> {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -435,7 +487,7 @@ private fun loadFreqItems(context: Context): MutableList<FreqItem> {
             FreqItem(
                 id = o.getLong("id"),
                 name = o.optString("name", ""),
-                category = o.optString("category", ""),
+                category = o.optString("category"),
                 currency = o.optString("currency", "CNY"),
                 amount = o.getDouble("amount"),
                 isIncome = o.getBoolean("isIncome"),
@@ -472,12 +524,18 @@ class MainActivity : ComponentActivity() {
             val dark = androidx.compose.foundation.isSystemInDarkTheme()
             val context = LocalContext.current
             var themeId by remember { mutableStateOf(loadThemeId(context)) }
-            MaterialTheme(colorScheme = schemeFor(themeId, dark)) {
+            var style by remember { mutableStateOf(loadStyle(context)) }
+            MaterialTheme(colorScheme = if (style == STYLE_MIUIX) schemeForMiuix(dark) else schemeFor(themeId, dark)) {
                 AppRoot(
                     themeId = themeId,
                     onThemeChange = { id ->
                         themeId = id
                         saveThemeId(context, id)
+                    },
+                    style = style,
+                    onStyleChange = { s ->
+                        style = s
+                        saveStyle(context, s)
                     }
                 )
             }
@@ -486,7 +544,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AppRoot(themeId: String, onThemeChange: (String) -> Unit) {
+fun AppRoot(
+    themeId: String,
+    onThemeChange: (String) -> Unit,
+    style: String,
+    onStyleChange: (String) -> Unit
+) {
     val context = LocalContext.current
     val entries = remember { mutableStateListOf<Entry>().apply { addAll(loadEntries(context)) } }
     val accounts = remember { mutableStateListOf<Account>().apply { addAll(loadAccounts(context)) } }
@@ -568,7 +631,7 @@ fun AppRoot(themeId: String, onThemeChange: (String) -> Unit) {
                 FreqItem(
                     id = base + i,
                     name = f.optString("name", ""),
-                    category = f.optString("category", ""),
+                    category = f.optString("category"),
                     currency = f.optString("currency", "CNY"),
                     amount = f.getDouble("amount"),
                     isIncome = f.getBoolean("isIncome"),
@@ -677,6 +740,8 @@ fun AppRoot(themeId: String, onThemeChange: (String) -> Unit) {
                 4 -> SettingsScreen(
                     themeId = themeId,
                     onThemeChange = onThemeChange,
+                    style = style,
+                    onStyleChange = onStyleChange,
                     onExport = { exportArchive() },
                     onImport = { importArchive(it) }
                 )
@@ -730,7 +795,6 @@ fun AppRoot(themeId: String, onThemeChange: (String) -> Unit) {
     }
 }
 
-// ---------- 账单 ----------
 @Composable
 fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> Unit) {
     val income = entries.filter { it.isIncome }.sumOf { it.amount }
