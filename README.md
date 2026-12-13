@@ -6,7 +6,7 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 
 ## 下载
 
-七个版本分别发布在各自的 Release 里，每个 Release 只带对应版本的 APK，均为 debug 签名，安装即用。
+八个版本分别发布在各自的 Release 里，每个 Release 只带对应版本的 APK，均为 debug 签名，安装即用。
 
 | 版本 | Release | APK | 变更 |
 | --- | --- | --- | --- |
@@ -16,9 +16,10 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 | v4.0 | [v4.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v4.0) | `BookkeeperM3-Android-v4.apk` | 详情页支付方式显示品牌图标；归档导出/导入 |
 | v5.0 | [v5.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v5.0) | `BookkeeperM3-Android-v5.apk` | 收入侧去掉购买商品/购买人措辞；常用商品长按可编辑 |
 | v5.1 | [v5.1](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v5.1) | `BookkeeperM3-Android-v5.1.apk` | 设置页：个性化切换 M3 配色、归档导出/导入、关于 |
-| v6.0 | [v6.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v6.0) | `BookkeeperM3-Android-v6.0.apk` | 配色切换后背景/表面色随主题一起变色（最新） |
+| v6.0 | [v6.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v6.0) | `BookkeeperM3-Android-v6.0.apk` | 配色切换后背景/表面色随主题一起变色 |
+| v7.0 | [v7.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.0) | `BookkeeperM3-Android-v7.0.apk` | 个性化新增风格切换（Material 3 / MiuiX）；切到 MiuiX 后隐藏 M3 色板，只留风格切换（最新） |
 
-> 想要最新功能直接装 v6.0；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
+> 想要最新功能直接装 v7.0；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
 
 ## 功能
 
@@ -27,7 +28,9 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 - **账单详情**：点任意一笔查看完整信息，支付方式带微信 / 支付宝品牌图标
 - **账户**：现金、银行卡（可选银行、尾号）、微信、支付宝、羊城通，支持多币种
 - **归档**：导出的 `.m3bk` 文件可在另一台装了本 App 的设备上导入，合并读取全部账目、账户与常用商品
-- **设置**：个性化切换 Material 3 配色（紫罗兰/海蓝/青绿/暖橙），背景与表面色随主题一起变色；归档导出/导入；关于含版本号与 GitHub 仓库
+- **设置**：个性化顶部切换界面风格（Material 3 / MiuiX）；选 Material 3 时可换配色（紫罗兰/海蓝/青绿/暖橙），背景与表面色随主题一起变色；选 MiuiX 后使用自带 HyperOS 色板、隐藏 M3 色板；归档导出/导入；关于含版本号与 GitHub 仓库
+
+> 说明：官方 miuix 库基于 Kotlin 2.0+ Compose Multiplatform，当前工程为 Kotlin 1.9.23 离线构建，MiuiX 项先在同一套 Compose 原语上叠加 HyperOS 色板；风格选择本身已持久化，后续升级工具链可接入官方组件。
 
 ## 工程结构
 
