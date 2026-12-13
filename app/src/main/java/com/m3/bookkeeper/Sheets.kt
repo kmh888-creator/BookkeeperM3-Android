@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -289,7 +291,8 @@ fun FreqItem.toEntry(accounts: List<Account>): Entry = Entry(
 fun FreqList(
     freqItems: List<FreqItem>,
     onDelete: (Long) -> Unit,
-    onRecord: (FreqItem) -> Unit
+    onRecord: (FreqItem) -> Unit,
+    onEdit: (FreqItem) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -317,7 +320,8 @@ fun FreqList(
                 FreqRow(
                     item = item,
                     onRecord = { onRecord(item) },
-                    onDelete = { onDelete(item.id) }
+                    onDelete = { onDelete(item.id) },
+                    onEdit = { onEdit(item) }
                 )
             }
         }
@@ -325,13 +329,18 @@ fun FreqList(
 }
 
 @Composable
-fun FreqRow(item: FreqItem, onRecord: () -> Unit, onDelete: () -> Unit) {
+fun FreqRow(item: FreqItem, onRecord: () -> Unit, onDelete: () -> Unit, onEdit: () -> Unit) {
     val icon = categoryIcon(item.category, item.isIncome)
     val subtitle = buildList {
         add(item.category)
         if (item.note.isNotBlank()) add(item.note)
     }.joinToString(" · ")
-    Card(modifier = Modifier.fillMaxWidth().clickable { onRecord() }) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onRecord() }
+            .pointerInput(item.id) { detectTapGestures(onLongPress = { onEdit() }) }
+    ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(
                 shape = CircleShape,
@@ -370,15 +379,15 @@ fun FreqRow(item: FreqItem, onRecord: () -> Unit, onDelete: () -> Unit) {
 }
 
 @Composable
-fun FreqSheet(onDismiss: () -> Unit, onSave: (FreqItem) -> Unit) {
+fun FreqSheet(initial: FreqItem? = null, onDismiss: () -> Unit, onSave: (FreqItem) -> Unit) {
     val sheetState = rememberModalBottomSheetState()
-    var isIncome by remember { mutableStateOf(false) }
-    var amountText by remember { mutableStateOf("") }
-    var name by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
+    var isIncome by remember { mutableStateOf(initial?.isIncome ?: false) }
+    var amountText by remember { mutableStateOf(initial?.amount?.toString() ?: "") }
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var note by remember { mutableStateOf(initial?.note ?: "") }
     val categories = if (isIncome) IncomeCategories else ExpenseCategories
-    var category by remember { mutableStateOf(categories.first().name) }
-    var currency by remember { mutableStateOf("CNY") }
+    var category by remember { mutableStateOf(initial?.category ?: categories.first().name) }
+    var currency by remember { mutableStateOf(initial?.currency ?: "CNY") }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
@@ -387,7 +396,7 @@ fun FreqSheet(onDismiss: () -> Unit, onSave: (FreqItem) -> Unit) {
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
         ) {
-            Text("添加常用商品", style = MaterialTheme.typography.titleLarge)
+            Text(if (initial != null) "编辑常用商品" else "添加常用商品", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
             Text(
                 "金额、分类先存好，支付方式记账时再选",
@@ -472,7 +481,7 @@ fun FreqSheet(onDismiss: () -> Unit, onSave: (FreqItem) -> Unit) {
                     if (amount > 0 && name.isNotBlank()) {
                         onSave(
                             FreqItem(
-                                id = System.currentTimeMillis(),
+                                id = initial?.id ?: System.currentTimeMillis(),
                                 name = name.trim(),
                                 category = category,
                                 currency = currency,
@@ -499,7 +508,6 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
     var isIncome by remember { mutableStateOf(false) }
     var amountText by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("") }
-    var buyer by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     val categories = if (isIncome) IncomeCategories else ExpenseCategories
     var category by remember { mutableStateOf(categories.first().name) }
@@ -600,17 +608,7 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
             OutlinedTextField(
                 value = product,
                 onValueChange = { product = it },
-                label = { Text("购买商品") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = buyer,
-                onValueChange = { buyer = it },
-                label = { Text("购买人") },
+                label = { Text(if (isIncome) "收入项目" else "购买商品") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -683,7 +681,7 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
                                 id = System.currentTimeMillis(),
                                 category = category,
                                 product = product.trim(),
-                                buyer = buyer.trim(),
+                                buyer = "",
                                 accountId = accountId,
                                 currency = currency,
                                 amount = amount,
@@ -702,4 +700,3 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
         }
     }
 }
-
