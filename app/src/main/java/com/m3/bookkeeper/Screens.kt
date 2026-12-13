@@ -4,6 +4,7 @@ package com.m3.bookkeeper
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -288,4 +289,130 @@ fun StatsPanel(entries: List<Entry>) {
 fun categoryIcon(name: String, isIncome: Boolean): ImageVector {
     val source = if (isIncome) IncomeCategories else ExpenseCategories
     return source.firstOrNull { it.name == name }?.icon ?: Icons.Filled.Category
+}
+
+// ---------- 设置 ----------
+@Composable
+fun SettingsScreen(
+    themeId: String,
+    onThemeChange: (String) -> Unit,
+    onExport: () -> Unit,
+    onImport: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                onImport(stream.readBytes().toString(Charsets.UTF_8))
+            }
+        }
+    }
+    val versionName = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "5.1"
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
+    ) {
+        // 个性化
+        item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("个性化", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "切换应用的 Material 3 配色",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    M3Themes.forEach { t ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onThemeChange(t.id) }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = themeId == t.id, onClick = { onThemeChange(t.id) })
+                            Spacer(Modifier.width(12.dp))
+                            Surface(
+                                shape = CircleShape,
+                                color = t.lightPrimary,
+                                modifier = Modifier.size(28.dp)
+                            ) {}
+                            Spacer(Modifier.width(12.dp))
+                            Text(t.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+
+        // 数据归档
+        item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("数据归档", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "导出归档可发给另一台设备，在同软件里导入读取",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Button(onClick = onExport, modifier = Modifier.weight(1f)) { Text("导出归档") }
+                        Button(
+                            onClick = { importer.launch(arrayOf("application/json", "application/octet-stream", "*/*")) },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("导入归档") }
+                    }
+                }
+            }
+        }
+
+        // 关于
+        item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("关于", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("版本", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        Text(versionName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://github.com/kmh888-creator/BookkeeperM3-Android")
+                                )
+                                context.startActivity(intent)
+                            }
+                            .padding(vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("GitHub 仓库", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                        Text(
+                            "kmh888-creator/BookkeeperM3-Android",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
