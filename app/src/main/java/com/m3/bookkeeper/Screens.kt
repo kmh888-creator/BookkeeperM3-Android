@@ -124,7 +124,6 @@ fun EntryRow(entry: Entry, account: Account?, onOpen: () -> Unit, onDelete: () -
     val accountName = account?.displayName() ?: "现金"
     val subtitleParts = buildList {
         add(entry.category)
-        if (entry.buyer.isNotBlank()) add("购买人：${entry.buyer}")
         add(accountName)
         if (entry.note.isNotBlank()) add(entry.note)
         add(entry.date)
@@ -176,9 +175,8 @@ fun EntryDetailSheet(entry: Entry, account: Account?, onDismiss: () -> Unit) {
             Text(if (entry.isIncome) "收入明细" else "支出明细", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(20.dp))
 
-            DetailRow("商品", entry.product.ifBlank { "—" })
+            DetailRow(if (entry.isIncome) "项目" else "商品", entry.product.ifBlank { "—" })
             DetailRow("分类", entry.category)
-            if (entry.buyer.isNotBlank()) DetailRow("购买人", entry.buyer)
             DetailRowAccount("支付方式", account, accountName)
             DetailRow("币种", entry.currency)
             DetailRow(
