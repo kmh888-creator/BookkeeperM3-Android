@@ -311,7 +311,7 @@ fun SettingsScreen(
     val versionName = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "5.1"
+        }.getOrNull() ?: "6.0"
     }
 
     LazyColumn(
