@@ -11,8 +11,8 @@ android {
         applicationId "com.m3.bookkeeper"
         minSdk 24
         targetSdk 34
-        versionCode 9
-        versionName "7.1"
+        versionCode 10
+        versionName "7.2"
     }
 
     buildTypes {
