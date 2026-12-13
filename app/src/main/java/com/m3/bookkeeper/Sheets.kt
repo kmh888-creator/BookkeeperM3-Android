@@ -95,46 +95,13 @@ import java.util.Locale
 @Composable
 fun AccountList(
     accounts: List<Account>,
-    onDelete: (Long) -> Unit,
-    onExport: () -> Unit,
-    onImport: (String) -> Unit
+    onDelete: (Long) -> Unit
 ) {
-    val context = LocalContext.current
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri ?: return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                onImport(stream.readBytes().toString(Charsets.UTF_8))
-            }
-        }
-    }
-
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
     ) {
-        item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("数据归档", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "导出归档可发给另一台设备，在同软件里导入读取",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(onClick = onExport, modifier = Modifier.weight(1f)) { Text("导出归档") }
-                        Button(
-                            onClick = { importer.launch(arrayOf("application/json", "application/octet-stream", "*/*")) },
-                            modifier = Modifier.weight(1f)
-                        ) { Text("导入归档") }
-                    }
-                }
-            }
-        }
         if (accounts.isEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth().padding(top = 60.dp), contentAlignment = Alignment.Center) {
