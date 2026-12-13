@@ -31,6 +31,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -468,10 +471,48 @@ fun FreqSheet(initial: FreqItem? = null, onDismiss: () -> Unit, onSave: (FreqIte
     }
 }
 
+// ---------- 付款方式（紧凑下拉，默认第一个账户） ----------
+@Composable
+private fun AccountDropdown(
+    accounts: List<Account>,
+    accountId: String,
+    onSelect: (String) -> Unit
+) {
+    if (accounts.isEmpty()) {
+        Text(
+            "还没有账户，先到「账户」页添加",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall
+        )
+        return
+    }
+    var expanded by remember { mutableStateOf(false) }
+    val selected = accounts.firstOrNull { it.id.toString() == accountId } ?: accounts.first()
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selected.displayName(),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("付款方式") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.fillMaxWidth().menuAnchor()
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            accounts.forEach { acc ->
+                DropdownMenuItem(
+                    text = { Text(acc.displayName()) },
+                    onClick = { onSelect(acc.id.toString()); expanded = false }
+                )
+            }
+        }
+    }
+}
+
 // ---------- 记一笔 ----------
 @Composable
 fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: () -> Unit, onSave: (Entry) -> Unit) {
     val sheetState = rememberModalBottomSheetState()
+    var selectedFreq by remember { mutableStateOf<FreqItem?>(null) }
     var isIncome by remember { mutableStateOf(false) }
     var amountText by remember { mutableStateOf("") }
     var product by remember { mutableStateOf("") }
@@ -492,176 +533,197 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
             Spacer(Modifier.height(20.dp))
 
             if (freqItems.isNotEmpty()) {
-                Text(
-                    "常用商品 · 点一下直接记账",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(8.dp))
-                freqItems.forEach { item ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clickable { onSave(item.toEntry(accounts)) }
+                var freqExpanded by remember { mutableStateOf(false) }
+                ExposedDropdownMenuBox(
+                    expanded = freqExpanded,
+                    onExpandedChange = { freqExpanded = it }
+                ) {
+                    OutlinedTextField(
+                        value = selectedFreq?.name ?: "选择常用商品（可选）",
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("常用商品") },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = freqExpanded) },
+                        modifier = Modifier.fillMaxWidth().menuAnchor()
+                    )
+                    ExposedDropdownMenu(
+                        expanded = freqExpanded,
+                        onDismissRequest = { freqExpanded = false }
                     ) {
-                        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                categoryIcon(item.category, item.isIncome),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
+                        DropdownMenuItem(
+                            text = { Text("手动填写") },
+                            onClick = { selectedFreq = null; freqExpanded = false }
+                        )
+                        freqItems.forEach { item ->
+                            DropdownMenuItem(
+                                text = {
+                                    Column {
+                                        Text(item.name, style = MaterialTheme.typography.bodyLarge)
+                                        Text(
+                                            "${item.category} · " + (if (item.isIncome) "+" else "-") +
+                                                currencySymbol(item.currency) + "%.2f".format(item.amount),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                },
+                                onClick = { selectedFreq = item; freqExpanded = false }
                             )
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(item.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                                Text(
-                                    "${item.category} · " + (if (item.isIncome) "+" else "-") +
-                                        currencySymbol(item.currency) + "%.2f".format(item.amount),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+
+            val f = selectedFreq
+            if (f != null) {
+                // 选中常用商品：其余记账项隐藏，只保留付款方式
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        categoryIcon(f.category, f.isIncome),
+                        contentDescription = f.category,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(f.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(
+                            "${f.category} · " + (if (f.isIncome) "+" else "-") +
+                                currencySymbol(f.currency) + "%.2f".format(f.amount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+
+                AccountDropdown(accounts, accountId) { accountId = it }
+
+                Spacer(Modifier.height(24.dp))
+
+                Button(
+                    onClick = {
+                        if (accounts.isNotEmpty()) {
+                            onSave(
+                                Entry(
+                                    id = System.currentTimeMillis(),
+                                    category = f.category,
+                                    product = f.name,
+                                    buyer = "",
+                                    accountId = accountId,
+                                    currency = f.currency,
+                                    amount = f.amount,
+                                    isIncome = f.isIncome,
+                                    note = f.note,
+                                    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())
                                 )
-                            }
-                            Text(
-                                "记账",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
                             )
                         }
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) {
+                    Text("保存")
                 }
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    "或手动填写",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(12.dp))
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilterChip(selected = !isIncome, onClick = { isIncome = false; category = ExpenseCategories.first().name }, label = { Text("支出") })
-                FilterChip(selected = isIncome, onClick = { isIncome = true; category = IncomeCategories.first().name }, label = { Text("收入") })
-            }
-
-            Spacer(Modifier.height(20.dp))
-
-            OutlinedTextField(
-                value = amountText,
-                onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
-                label = { Text("金额") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(20.dp))
-
-            categories.chunked(3).forEach { rowItems ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    rowItems.forEach { info ->
-                        FilterChip(
-                            selected = category == info.name,
-                            onClick = { category = info.name },
-                            label = { Text(info.name) },
-                            leadingIcon = { Icon(info.icon, contentDescription = info.name, modifier = Modifier.size(18.dp)) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(20.dp))
-
-            OutlinedTextField(
-                value = product,
-                onValueChange = { product = it },
-                label = { Text(if (isIncome) "收入项目" else "购买商品") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(20.dp))
-
-            Text("选择账户", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            if (accounts.isEmpty()) {
-                Text("还没有账户，先到「账户」页添加", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             } else {
-                accounts.forEach { acc ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clickable { accountId = acc.id.toString() },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = accountId == acc.id.toString(),
-                            onClick = { accountId = acc.id.toString() }
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        val painter = accountBrandPainter(acc)
-                        if (painter != null) {
-                            Icon(painter, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color.Unspecified)
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Text(acc.displayName(), style = MaterialTheme.typography.bodyMedium)
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FilterChip(selected = !isIncome, onClick = { isIncome = false; category = ExpenseCategories.first().name }, label = { Text("支出") })
+                    FilterChip(selected = isIncome, onClick = { isIncome = true; category = IncomeCategories.first().name }, label = { Text("收入") })
                 }
-            }
 
-            Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(20.dp))
 
-            Text("币种", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            Currencies.chunked(3).forEach { rowItems ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    rowItems.forEach { c ->
-                        FilterChip(
-                            selected = currency == c.code,
-                            onClick = { currency = c.code },
-                            label = { Text("${c.symbol} ${c.label}") },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' } },
+                    label = { Text("金额") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-            Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(20.dp))
 
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
-                label = { Text("备注（可选）") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-            Button(
-                onClick = {
-                    val amount = amountText.toDoubleOrNull() ?: 0.0
-                    if (amount > 0) {
-                        onSave(
-                            Entry(
-                                id = System.currentTimeMillis(),
-                                category = category,
-                                product = product.trim(),
-                                buyer = "",
-                                accountId = accountId,
-                                currency = currency,
-                                amount = amount,
-                                isIncome = isIncome,
-                                note = note.trim(),
-                                date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())
+                categories.chunked(3).forEach { rowItems ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        rowItems.forEach { info ->
+                            FilterChip(
+                                selected = category == info.name,
+                                onClick = { category = info.name },
+                                label = { Text(info.name) },
+                                leadingIcon = { Icon(info.icon, contentDescription = info.name, modifier = Modifier.size(18.dp)) },
+                                modifier = Modifier.weight(1f)
                             )
-                        )
+                        }
                     }
-                },
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) {
-                Text("保存")
+                }
+
+                Spacer(Modifier.height(20.dp))
+
+                OutlinedTextField(
+                    value = product,
+                    onValueChange = { product = it },
+                    label = { Text(if (isIncome) "收入项目" else "购买商品") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                AccountDropdown(accounts, accountId) { accountId = it }
+
+                Spacer(Modifier.height(20.dp))
+
+                Text("币种", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                Currencies.chunked(3).forEach { rowItems ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        rowItems.forEach { c ->
+                            FilterChip(
+                                selected = currency == c.code,
+                                onClick = { currency = c.code },
+                                label = { Text("${c.symbol} ${c.label}") },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("备注（可选）") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                Button(
+                    onClick = {
+                        val amount = amountText.toDoubleOrNull() ?: 0.0
+                        if (amount > 0) {
+                            onSave(
+                                Entry(
+                                    id = System.currentTimeMillis(),
+                                    category = category,
+                                    product = product.trim(),
+                                    buyer = "",
+                                    accountId = accountId,
+                                    currency = currency,
+                                    amount = amount,
+                                    isIncome = isIncome,
+                                    note = note.trim(),
+                                    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())
+                                )
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) {
+                    Text("保存")
+                }
             }
             Spacer(Modifier.height(12.dp))
         }
