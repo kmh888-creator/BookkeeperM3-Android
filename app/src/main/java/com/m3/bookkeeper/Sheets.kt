@@ -254,7 +254,8 @@ fun FreqItem.toEntry(accounts: List<Account>): Entry = Entry(
     amount = amount,
     isIncome = isIncome,
     note = note,
-    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())
+    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date()),
+    ym = currentYm()
 )
 
 @Composable
@@ -616,7 +617,8 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
                                     amount = f.amount,
                                     isIncome = f.isIncome,
                                     note = f.note,
-                                    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())
+                                    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date()),
+                                    ym = currentYm()
                                 )
                             )
                         }
@@ -715,7 +717,8 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
                                     amount = amount,
                                     isIncome = isIncome,
                                     note = note.trim(),
-                                    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date())
+                                    date = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date()),
+                                    ym = currentYm()
                                 )
                             )
                         }
