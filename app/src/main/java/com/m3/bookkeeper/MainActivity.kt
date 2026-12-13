@@ -103,18 +103,20 @@ data class Entry(
     val amount: Double,
     val isIncome: Boolean,
     val note: String,
-    val date: String
+    val date: String,
+    val ym: String
 )
 
 data class Account(
     val id: Long,
     val name: String,
-    val type: String,
+    val type: String,      // bank / wechat / alipay
     val bank: String,
     val last4: String,
     val currency: String
 )
 
+// 常用商品：一整套记账属性存成模板，记账时一键套用；支付方式记账时再选
 data class FreqItem(
     val id: Long,
     val name: String,
@@ -128,6 +130,7 @@ data class FreqItem(
 data class CategoryInfo(val name: String, val icon: ImageVector)
 data class CurrencyInfo(val code: String, val symbol: String, val label: String)
 
+// ---------- Material 3 基准配色 ----------
 private val LightColors = lightColorScheme(
     primary = Color(0xFF6750A4),
     onPrimary = Color(0xFFFFFFFF),
@@ -176,6 +179,7 @@ private val DarkColors = darkColorScheme(
     onError = Color(0xFF601410)
 )
 
+// ---------- 个性化配色（Material 3 色板） ----------
 data class M3Theme(
     val id: String,
     val label: String,
@@ -275,8 +279,9 @@ fun schemeFor(themeId: String, dark: Boolean): ColorScheme {
     )
 }
 
-// MiuiX 小米 HyperOS 观感色板；官方 miuix 库基于 Kotlin 2.0+ Compose Multiplatform，
-// 当前离线工程为 Kotlin 1.9.23，暂以同一套 Compose 原语叠加 HyperOS 色板，风格选择已持久化。
+// ---------- MiuiX（小米 HyperOS 观感）配色 ----------
+// 注：官方 miuix 库基于 Kotlin 2.0+ Compose Multiplatform，当前离线工程为 Kotlin 1.9.23，
+// 暂以同一套 Compose 原语叠加 HyperOS 色板；风格选择本身已持久化。
 fun schemeForMiuix(dark: Boolean): ColorScheme = if (dark) darkColorScheme(
     primary = Color(0xFF6AA8FF),
     onPrimary = Color(0xFF003258),
@@ -323,6 +328,7 @@ fun schemeForMiuix(dark: Boolean): ColorScheme = if (dark) darkColorScheme(
     onError = Color(0xFFFFFFFF)
 )
 
+// ---------- 分类 / 币种 / 银行 ----------
 val ExpenseCategories = listOf(
     CategoryInfo("餐饮", Icons.Filled.Restaurant),
     CategoryInfo("交通", Icons.Filled.DirectionsCar),
@@ -354,6 +360,15 @@ val Banks = listOf(
 fun currencySymbol(code: String): String =
     Currencies.firstOrNull { it.code == code }?.symbol ?: "¥"
 
+// 当前系统年月（yyyy-MM），每月结余按此分组重置
+fun currentYm(): String = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(Date())
+
+// yyyy-MM 显示为「yyyy年M月」
+fun ymLabel(ym: String): String {
+    val parts = ym.split("-")
+    return if (parts.size == 2) "${parts[0]}年${parts[1].toInt()}月" else ym
+}
+
 fun Account.displayName(): String = when (type) {
     "bank" -> if (last4.isNotBlank()) "$bank · 尾号 $last4" else bank
     "wechat" -> name
@@ -369,6 +384,7 @@ fun accountBrandPainter(account: Account): Painter? = when (account.type) {
     else -> null
 }
 
+// ---------- 本地存储 ----------
 private const val PREFS = "bookkeeper_prefs"
 private const val KEY_ENTRIES = "entries"
 private const val KEY_ACCOUNTS = "accounts"
@@ -395,6 +411,7 @@ private fun loadEntries(context: Context): MutableList<Entry> {
     val raw = prefs.getString(KEY_ENTRIES, null) ?: return mutableListOf()
     val list = mutableListOf<Entry>()
     val arr = JSONArray(raw)
+    val nowYm = currentYm()
     for (i in 0 until arr.length()) {
         val o = arr.getJSONObject(i)
         list.add(
@@ -408,7 +425,8 @@ private fun loadEntries(context: Context): MutableList<Entry> {
                 amount = o.getDouble("amount"),
                 isIncome = o.getBoolean("isIncome"),
                 note = o.optString("note", ""),
-                date = o.optString("date", "")
+                date = o.optString("date", ""),
+                ym = o.optString("ym", nowYm)
             )
         )
     }
@@ -430,6 +448,7 @@ private fun saveEntries(context: Context, entries: List<Entry>) {
                 put("isIncome", e.isIncome)
                 put("note", e.note)
                 put("date", e.date)
+                put("ym", e.ym)
             }
         )
     }
@@ -604,7 +623,8 @@ fun AppRoot(
                     amount = e.getDouble("amount"),
                     isIncome = e.getBoolean("isIncome"),
                     note = e.optString("note", ""),
-                    date = e.optString("date", "")
+                    date = e.optString("date", ""),
+                    ym = e.optString("ym", currentYm())
                 )
             )
         }
@@ -795,12 +815,20 @@ fun AppRoot(
     }
 }
 
+// ---------- 账单 ----------
 @Composable
 fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> Unit) {
-    val income = entries.filter { it.isIncome }.sumOf { it.amount }
-    val expense = entries.filter { !it.isIncome }.sumOf { it.amount }
     val accountMap = accounts.associateBy { it.id.toString() }
+    val nowYm = currentYm()
+    val currentEntries = entries.filter { it.ym == nowYm }
+    val history = entries.filter { it.ym != nowYm }
+        .groupBy { it.ym }
+        .toSortedMap(compareByDescending { it })
     var detail by remember { mutableStateOf<Entry?>(null) }
+    var openYm by remember { mutableStateOf<String?>(null) }
+
+    val income = currentEntries.filter { it.isIncome }.sumOf { it.amount }
+    val expense = currentEntries.filter { !it.isIncome }.sumOf { it.amount }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -808,14 +836,54 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
     ) {
         item { SummaryCard(income = income, expense = expense) }
-        if (entries.isEmpty()) {
+
+        if (history.isNotEmpty()) {
             item {
-                Box(Modifier.fillMaxWidth().padding(top = 80.dp), contentAlignment = Alignment.Center) {
-                    Text("还没有记录，点下方 + 记一笔", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    "历史月份",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            history.forEach { (ym, list) ->
+                val inc = list.filter { it.isIncome }.sumOf { it.amount }
+                val exp = list.filter { !it.isIncome }.sumOf { it.amount }
+                val sym = currencySymbol(list.firstOrNull()?.currency ?: "CNY")
+                item(key = ym) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { openYm = ym }
+                    ) {
+                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(ymLabel(ym), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                                Text(
+                                    "收入 ${sym}%.2f · 支出 ${sym}%.2f".format(inc, exp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(
+                                "结余 ${sym}%.2f".format(inc - exp),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (currentEntries.isEmpty()) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(top = 60.dp), contentAlignment = Alignment.Center) {
+                    Text("本月还没有记录，点下方 + 记一笔", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         } else {
-            items(entries, key = { it.id }) { entry ->
+            items(currentEntries, key = { it.id }) { entry ->
                 EntryRow(
                     entry = entry,
                     account = accountMap[entry.accountId],
@@ -831,6 +899,16 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
             entry = current,
             account = accountMap[current.accountId],
             onDismiss = { detail = null }
+        )
+    }
+
+    openYm?.let { ym ->
+        MonthDetailSheet(
+            ym = ym,
+            entries = entries.filter { it.ym == ym },
+            accounts = accounts,
+            onDismiss = { openYm = null },
+            onOpenEntry = { detail = it }
         )
     }
 }
