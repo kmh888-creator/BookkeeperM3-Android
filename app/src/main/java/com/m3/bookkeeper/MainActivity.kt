@@ -378,6 +378,7 @@ fun AppRoot() {
     var showEntrySheet by remember { mutableStateOf(false) }
     var showAccountSheet by remember { mutableStateOf(false) }
     var showFreqSheet by remember { mutableStateOf(false) }
+    var editingFreq by remember { mutableStateOf<FreqItem?>(null) }
 
     fun persistEntries() = saveEntries(context, entries)
     fun persistAccounts() = saveAccounts(context, accounts)
@@ -539,7 +540,8 @@ fun AppRoot() {
                     onRecord = { item ->
                         entries.add(0, item.toEntry(accounts))
                         persistEntries()
-                    }
+                    },
+                    onEdit = { editingFreq = it }
                 )
                 else -> AccountList(
                     accounts = accounts,
@@ -586,6 +588,18 @@ fun AppRoot() {
             }
         )
     }
+    editingFreq?.let { current ->
+        FreqSheet(
+            initial = current,
+            onDismiss = { editingFreq = null },
+            onSave = { updated ->
+                val idx = freqItems.indexOfFirst { it.id == updated.id }
+                if (idx >= 0) freqItems[idx] = updated else freqItems.add(updated)
+                persistFreq()
+                editingFreq = null
+            }
+        )
+    }
 }
 
 // ---------- 账单 ----------
@@ -628,4 +642,3 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
         )
     }
 }
-
