@@ -241,7 +241,21 @@ private fun DetailRow(label: String, value: String, accent: Boolean = false) {
     }
 }
 
-// ---------- 统计 ----------
+@Composable
+private fun StyleRow(selected: Boolean, label: String, desc: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(desc, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 @Composable
 fun StatsPanel(entries: List<Entry>) {
     val expenseByCategory = entries.filter { !it.isIncome }
@@ -284,18 +298,17 @@ fun StatsPanel(entries: List<Entry>) {
     }
 }
 
-// ---------- 账户 ----------
-
 fun categoryIcon(name: String, isIncome: Boolean): ImageVector {
     val source = if (isIncome) IncomeCategories else ExpenseCategories
     return source.firstOrNull { it.name == name }?.icon ?: Icons.Filled.Category
 }
 
-// ---------- 设置 ----------
 @Composable
 fun SettingsScreen(
     themeId: String,
     onThemeChange: (String) -> Unit,
+    style: String,
+    onStyleChange: (String) -> Unit,
     onExport: () -> Unit,
     onImport: (String) -> Unit
 ) {
@@ -311,7 +324,7 @@ fun SettingsScreen(
     val versionName = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull() ?: "6.0"
+        }.getOrNull() ?: "7.0"
     }
 
     LazyColumn(
@@ -319,42 +332,62 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
     ) {
-        // 个性化
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text("个性化", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "切换应用的 Material 3 配色",
+                        "切换应用界面风格与配色",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(12.dp))
-                    M3Themes.forEach { t ->
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onThemeChange(t.id) }
-                                .padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(selected = themeId == t.id, onClick = { onThemeChange(t.id) })
-                            Spacer(Modifier.width(12.dp))
-                            Surface(
-                                shape = CircleShape,
-                                color = t.lightPrimary,
-                                modifier = Modifier.size(28.dp)
-                            ) {}
-                            Spacer(Modifier.width(12.dp))
-                            Text(t.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    StyleRow(
+                        selected = style == STYLE_M3,
+                        label = "Material 3",
+                        desc = "默认原生 M3 风格",
+                        onClick = { onStyleChange(STYLE_M3) }
+                    )
+                    StyleRow(
+                        selected = style == STYLE_MIUIX,
+                        label = "MiuiX",
+                        desc = "小米 HyperOS 风格",
+                        onClick = { onStyleChange(STYLE_MIUIX) }
+                    )
+                    if (style == STYLE_M3) {
+                        Spacer(Modifier.height(12.dp))
+                        M3Themes.forEach { t ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onThemeChange(t.id) }
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(selected = themeId == t.id, onClick = { onThemeChange(t.id) })
+                                Spacer(Modifier.width(12.dp))
+                                Surface(
+                                    shape = CircleShape,
+                                    color = t.lightPrimary,
+                                    modifier = Modifier.size(28.dp)
+                                ) {}
+                                Spacer(Modifier.width(12.dp))
+                                Text(t.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            }
                         }
+                    } else {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "MiuiX 风格使用自带配色，不再提供 M3 色板",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
         }
 
-        // 数据归档
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -377,7 +410,6 @@ fun SettingsScreen(
             }
         }
 
-        // 关于
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
