@@ -6,7 +6,7 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 
 ## 下载
 
-八个版本分别发布在各自的 Release 里，每个 Release 只带对应版本的 APK，均为 debug 签名，安装即用。
+九个版本分别发布在各自的 Release 里，每个 Release 只带对应版本的 APK，均为 debug 签名，安装即用。
 
 | 版本 | Release | APK | 变更 |
 | --- | --- | --- | --- |
@@ -17,14 +17,15 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 | v5.0 | [v5.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v5.0) | `BookkeeperM3-Android-v5.apk` | 收入侧去掉购买商品/购买人措辞；常用商品长按可编辑 |
 | v5.1 | [v5.1](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v5.1) | `BookkeeperM3-Android-v5.1.apk` | 设置页：个性化切换 M3 配色、归档导出/导入、关于 |
 | v6.0 | [v6.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v6.0) | `BookkeeperM3-Android-v6.0.apk` | 配色切换后背景/表面色随主题一起变色 |
-| v7.0 | [v7.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.0) | `BookkeeperM3-Android-v7.0.apk` | 个性化新增风格切换（Material 3 / MiuiX）；切到 MiuiX 后隐藏 M3 色板，只留风格切换（最新） |
+| v7.0 | [v7.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.0) | `BookkeeperM3-Android-v7.0.apk` | 个性化新增风格切换（Material 3 / MiuiX）；切到 MiuiX 后隐藏 M3 色板，只留风格切换 |
+| v7.1 | [v7.1](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.1) | `BookkeeperM3-Android-v7.1.apk` | 记账页常用商品收成紧凑下拉；选中后其余记账项隐藏，只留付款方式（下拉，默认第一个账户）（最新） |
 
-> 想要最新功能直接装 v7.0；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
+> 想要最新功能直接装 v7.1；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
 
 ## 功能
 
-- **记账**：支出 / 收入，金额、分类、支付账户、币种一次录完；账户已保存时可从列表选择
-- **常用商品**：把常买的东西存成模板，记账时一键带入，不用重复填；长按可修改模板
+- **记账**：支出 / 收入，金额、分类、支付账户、币种一次录完；账户已保存时可从下拉选择
+- **常用商品**：把常买的东西存成模板，记账页以紧凑下拉呈现；选中后其余记账项隐藏，只留付款方式（默认第一个账户），一键带入；长按可修改模板
 - **账单详情**：点任意一笔查看完整信息，支付方式带微信 / 支付宝品牌图标
 - **账户**：现金、银行卡（可选银行、尾号）、微信、支付宝、羊城通，支持多币种
 - **归档**：导出的 `.m3bk` 文件可在另一台装了本 App 的设备上导入，合并读取全部账目、账户与常用商品
