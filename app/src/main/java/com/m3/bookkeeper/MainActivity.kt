@@ -819,13 +819,9 @@ fun AppRoot(
 @Composable
 fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> Unit) {
     val accountMap = accounts.associateBy { it.id.toString() }
-    val nowYm = currentYm()
-    val currentEntries = entries.filter { it.ym == nowYm }
-    val history = entries.filter { it.ym != nowYm }
-        .groupBy { it.ym }
-        .toSortedMap(compareByDescending { it })
+    val currentEntries = entries.filter { it.ym == currentYm() }
     var detail by remember { mutableStateOf<Entry?>(null) }
-    var openYm by remember { mutableStateOf<String?>(null) }
+    var showArchive by remember { mutableStateOf(false) }
 
     val income = currentEntries.filter { it.isIncome }.sumOf { it.amount }
     val expense = currentEntries.filter { !it.isIncome }.sumOf { it.amount }
@@ -835,46 +831,7 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
     ) {
-        item { SummaryCard(income = income, expense = expense) }
-
-        if (history.isNotEmpty()) {
-            item {
-                Text(
-                    "历史月份",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            history.forEach { (ym, list) ->
-                val inc = list.filter { it.isIncome }.sumOf { it.amount }
-                val exp = list.filter { !it.isIncome }.sumOf { it.amount }
-                val sym = currencySymbol(list.firstOrNull()?.currency ?: "CNY")
-                item(key = ym) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { openYm = ym }
-                    ) {
-                        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(ymLabel(ym), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                                Text(
-                                    "收入 ${sym}%.2f · 支出 ${sym}%.2f".format(inc, exp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Text(
-                                "结余 ${sym}%.2f".format(inc - exp),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        item { SummaryCard(income = income, expense = expense, onClick = { showArchive = true }) }
 
         if (currentEntries.isEmpty()) {
             item {
@@ -902,13 +859,12 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
         )
     }
 
-    openYm?.let { ym ->
-        MonthDetailSheet(
-            ym = ym,
-            entries = entries.filter { it.ym == ym },
+    if (showArchive) {
+        ArchiveSheet(
+            entries = entries,
             accounts = accounts,
-            onDismiss = { openYm = null },
-            onOpenEntry = { detail = it }
+            onDismiss = { showArchive = false }
         )
     }
 }
+

@@ -81,6 +81,7 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.outlined.Add
@@ -93,8 +94,8 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun SummaryCard(income: Double, expense: Double) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+fun SummaryCard(income: Double, expense: Double, onClick: () -> Unit = {}) {
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(20.dp)) {
             Text("本月结余", style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
@@ -200,68 +201,197 @@ fun EntryDetailSheet(entry: Entry, account: Account?, onDismiss: () -> Unit) {
     }
 }
 
+// ---------- 账单存档（点本月结余卡进入） ----------
 @Composable
-fun MonthDetailSheet(
-    ym: String,
+fun ArchiveSheet(
     entries: List<Entry>,
     accounts: List<Account>,
-    onDismiss: () -> Unit,
-    onOpenEntry: (Entry) -> Unit
+    onDismiss: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val accountMap = accounts.associateBy { it.id.toString() }
-    val inc = entries.filter { it.isIncome }.sumOf { it.amount }
-    val exp = entries.filter { !it.isIncome }.sumOf { it.amount }
-    val sym = currencySymbol(entries.firstOrNull()?.currency ?: "CNY")
+    var selectedYm by remember { mutableStateOf<String?>(null) }
+    var selectedEntry by remember { mutableStateOf<Entry?>(null) }
+    val months = entries.groupBy { it.ym }.toSortedMap(compareByDescending { it })
+    val nowYm = currentYm()
+
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(Modifier.padding(24.dp).fillMaxWidth()) {
-            Text(ymLabel(ym), style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column {
-                    Text("收入", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("${sym}%.2f".format(inc), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary)
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("支出", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("${sym}%.2f".format(exp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp)
+        ) {
+            val openEntry = selectedEntry
+            val openYm = selectedYm
+            when {
+                openEntry != null -> EntryDetailContent(
+                    entry = openEntry,
+                    account = accountMap[openEntry.accountId],
+                    onBack = { selectedEntry = null }
+                )
+
+                openYm != null -> MonthDetailContent(
+                    ym = openYm,
+                    monthEntries = entries.filter { it.ym == openYm },
+                    accountMap = accountMap,
+                    onBack = { selectedYm = null },
+                    onOpenEntry = { selectedEntry = it }
+                )
+
+                else -> {
+                    Text("账单存档", style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "点年月查看当月收支，存档只读、不能改动",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    if (months.isEmpty()) {
+                        Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
+                            Text("还没有任何月份的记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    } else {
+                        months.forEach { (ym, list) ->
+                            ArchiveMonthRow(
+                                ym = ym,
+                                isCurrent = ym == nowYm,
+                                monthEntries = list,
+                                onClick = { selectedYm = ym }
+                            )
+                            Spacer(Modifier.height(8.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Text("关闭")
+                    }
+                    Spacer(Modifier.height(12.dp))
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "结余 ${sym}%.2f".format(inc - exp),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.height(16.dp))
-            if (entries.isEmpty()) {
-                Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
-                    Text("该月没有记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(entries, key = { it.id }) { entry ->
-                        EntryRow(
-                            entry = entry,
-                            account = accountMap[entry.accountId],
-                            readOnly = true,
-                            onOpen = { onOpenEntry(entry) },
-                            onDelete = {}
+        }
+    }
+}
+
+@Composable
+private fun ArchiveMonthRow(ym: String, isCurrent: Boolean, monthEntries: List<Entry>, onClick: () -> Unit) {
+    val inc = monthEntries.filter { it.isIncome }.sumOf { it.amount }
+    val exp = monthEntries.filter { !it.isIncome }.sumOf { it.amount }
+    val sym = currencySymbol(monthEntries.firstOrNull()?.currency ?: "CNY")
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(ymLabel(ym), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                    if (isCurrent) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "本月",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
+                Text(
+                    "收入 ${sym}%.2f · 支出 ${sym}%.2f".format(inc, exp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            Spacer(Modifier.height(24.dp))
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text("关闭")
-            }
+            Text(
+                "结余 ${sym}%.2f".format(inc - exp),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@Composable
+private fun MonthDetailContent(
+    ym: String,
+    monthEntries: List<Entry>,
+    accountMap: Map<String, Account>,
+    onBack: () -> Unit,
+    onOpenEntry: (Entry) -> Unit
+) {
+    val inc = monthEntries.filter { it.isIncome }.sumOf { it.amount }
+    val exp = monthEntries.filter { !it.isIncome }.sumOf { it.amount }
+    val sym = currencySymbol(monthEntries.firstOrNull()?.currency ?: "CNY")
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回存档列表")
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(ymLabel(ym), style = MaterialTheme.typography.titleLarge)
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Column {
+            Text("收入", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${sym}%.2f".format(inc), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text("支出", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${sym}%.2f".format(exp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Text(
+        "结余 ${sym}%.2f".format(inc - exp),
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary
+    )
+    Spacer(Modifier.height(16.dp))
+    if (monthEntries.isEmpty()) {
+        Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
+            Text("该月没有记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    } else {
+        monthEntries.forEach { entry ->
+            EntryRow(
+                entry = entry,
+                account = accountMap[entry.accountId],
+                readOnly = true,
+                onOpen = { onOpenEntry(entry) },
+                onDelete = {}
+            )
             Spacer(Modifier.height(12.dp))
         }
     }
+}
+
+@Composable
+private fun EntryDetailContent(entry: Entry, account: Account?, onBack: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(if (entry.isIncome) "收入明细" else "支出明细", style = MaterialTheme.typography.titleLarge)
+    }
+    Spacer(Modifier.height(12.dp))
+    DetailRow(if (entry.isIncome) "项目" else "商品", entry.product.ifBlank { "—" })
+    DetailRow("分类", entry.category)
+    DetailRowAccount("支付方式", account, account?.displayName() ?: "现金")
+    DetailRow("币种", entry.currency)
+    DetailRow(
+        "金额",
+        (if (entry.isIncome) "+" else "-") + currencySymbol(entry.currency) + "%.2f".format(entry.amount),
+        accent = entry.isIncome
+    )
+    if (entry.note.isNotBlank()) DetailRow("备注", entry.note)
+    DetailRow("时间", entry.date)
+    Spacer(Modifier.height(16.dp))
+    Button(onClick = onBack, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        Text("返回")
+    }
+    Spacer(Modifier.height(12.dp))
 }
 
 @Composable
