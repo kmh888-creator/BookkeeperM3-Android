@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -119,7 +120,7 @@ fun SummaryCard(income: Double, expense: Double) {
 }
 
 @Composable
-fun EntryRow(entry: Entry, account: Account?, onOpen: () -> Unit, onDelete: () -> Unit) {
+fun EntryRow(entry: Entry, account: Account?, readOnly: Boolean = false, onOpen: () -> Unit, onDelete: () -> Unit) {
     val icon = categoryIcon(entry.category, entry.isIncome)
     val title = entry.product.ifBlank { entry.category }
     val accountName = account?.displayName() ?: "现金"
@@ -160,8 +161,10 @@ fun EntryRow(entry: Entry, account: Account?, onOpen: () -> Unit, onDelete: () -
                 fontWeight = FontWeight.SemiBold,
                 color = if (entry.isIncome) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface
             )
-            IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.Delete, contentDescription = "删除", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!readOnly) {
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Outlined.Delete, contentDescription = "删除", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
@@ -188,6 +191,70 @@ fun EntryDetailSheet(entry: Entry, account: Account?, onDismiss: () -> Unit) {
             if (entry.note.isNotBlank()) DetailRow("备注", entry.note)
             DetailRow("时间", entry.date)
 
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                Text("关闭")
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@Composable
+fun MonthDetailSheet(
+    ym: String,
+    entries: List<Entry>,
+    accounts: List<Account>,
+    onDismiss: () -> Unit,
+    onOpenEntry: (Entry) -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState()
+    val accountMap = accounts.associateBy { it.id.toString() }
+    val inc = entries.filter { it.isIncome }.sumOf { it.amount }
+    val exp = entries.filter { !it.isIncome }.sumOf { it.amount }
+    val sym = currencySymbol(entries.firstOrNull()?.currency ?: "CNY")
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(Modifier.padding(24.dp).fillMaxWidth()) {
+            Text(ymLabel(ym), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Column {
+                    Text("收入", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${sym}%.2f".format(inc), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("支出", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${sym}%.2f".format(exp), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "结余 ${sym}%.2f".format(inc - exp),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.height(16.dp))
+            if (entries.isEmpty()) {
+                Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), contentAlignment = Alignment.Center) {
+                    Text("该月没有记录", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(entries, key = { it.id }) { entry ->
+                        EntryRow(
+                            entry = entry,
+                            account = accountMap[entry.accountId],
+                            readOnly = true,
+                            onOpen = { onOpenEntry(entry) },
+                            onDelete = {}
+                        )
+                    }
+                }
+            }
             Spacer(Modifier.height(24.dp))
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().height(52.dp)) {
                 Text("关闭")
@@ -256,6 +323,7 @@ private fun StyleRow(selected: Boolean, label: String, desc: String, onClick: ()
     }
 }
 
+// ---------- 统计 ----------
 @Composable
 fun StatsPanel(entries: List<Entry>) {
     val expenseByCategory = entries.filter { !it.isIncome }
@@ -298,11 +366,14 @@ fun StatsPanel(entries: List<Entry>) {
     }
 }
 
+// ---------- 账户 ----------
+
 fun categoryIcon(name: String, isIncome: Boolean): ImageVector {
     val source = if (isIncome) IncomeCategories else ExpenseCategories
     return source.firstOrNull { it.name == name }?.icon ?: Icons.Filled.Category
 }
 
+// ---------- 设置 ----------
 @Composable
 fun SettingsScreen(
     themeId: String,
@@ -332,6 +403,7 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 96.dp)
     ) {
+        // 个性化
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -343,6 +415,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(12.dp))
+                    // 风格切换：置于个性化最顶端
                     StyleRow(
                         selected = style == STYLE_M3,
                         label = "Material 3",
@@ -388,6 +461,7 @@ fun SettingsScreen(
             }
         }
 
+        // 数据归档
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -410,6 +484,7 @@ fun SettingsScreen(
             }
         }
 
+        // 关于
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
