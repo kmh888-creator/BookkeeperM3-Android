@@ -11,8 +11,8 @@ android {
         applicationId "com.m3.bookkeeper"
         minSdk 24
         targetSdk 34
-        versionCode 6
-        versionName "5.1"
+        versionCode 7
+        versionName "6.0"
     }
 
     buildTypes {
@@ -46,6 +46,6 @@ dependencies {
     implementation "androidx.compose.material3:material3:1.2.1"
     implementation "androidx.compose.material:material-icons-core"
     implementation "androidx.compose.material:material-icons-extended"
-    implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.7.0"
+    implementation "androidx.lifecycle:lifecycle:lifecycle-runtime-ktx:2.7.0"
     debugImplementation "androidx.compose.ui:ui-tooling"
 }
