@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -76,6 +77,7 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
@@ -176,6 +178,90 @@ private val DarkColors = darkColorScheme(
     onError = Color(0xFF601410)
 )
 
+// ---------- 个性化配色（Material 3 色板） ----------
+data class M3Theme(
+    val id: String,
+    val label: String,
+    val lightPrimary: Color,
+    val lightOnPrimary: Color,
+    val lightPrimaryContainer: Color,
+    val lightOnPrimaryContainer: Color,
+    val lightSecondary: Color,
+    val lightSecondaryContainer: Color,
+    val lightTertiary: Color,
+    val lightTertiaryContainer: Color,
+    val darkPrimary: Color,
+    val darkOnPrimary: Color,
+    val darkPrimaryContainer: Color,
+    val darkOnPrimaryContainer: Color,
+    val darkSecondary: Color,
+    val darkSecondaryContainer: Color,
+    val darkTertiary: Color,
+    val darkTertiaryContainer: Color
+)
+
+val M3Themes = listOf(
+    M3Theme(
+        id = "violet", label = "紫罗兰",
+        lightPrimary = Color(0xFF6750A4), lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFEADDFF), lightOnPrimaryContainer = Color(0xFF21005D),
+        lightSecondary = Color(0xFF625B71), lightSecondaryContainer = Color(0xFFE8DEF8),
+        lightTertiary = Color(0xFF7D5260), lightTertiaryContainer = Color(0xFFFFD8E4),
+        darkPrimary = Color(0xFFD0BCFF), darkOnPrimary = Color(0xFF381E72),
+        darkPrimaryContainer = Color(0xFF4F378B), darkOnPrimaryContainer = Color(0xFFEADDFF),
+        darkSecondary = Color(0xFFCCC2DC), darkSecondaryContainer = Color(0xFF4A4458),
+        darkTertiary = Color(0xFFEFB8C8), darkTertiaryContainer = Color(0xFF633B48)
+    ),
+    M3Theme(
+        id = "blue", label = "海蓝",
+        lightPrimary = Color(0xFF00658F), lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFC4E7FF), lightOnPrimaryContainer = Color(0xFF001E2E),
+        lightSecondary = Color(0xFF52606D), lightSecondaryContainer = Color(0xFFD6E4F3),
+        lightTertiary = Color(0xFF6A5C7E), lightTertiaryContainer = Color(0xFFEEDDFF),
+        darkPrimary = Color(0xFF80CFFF), darkOnPrimary = Color(0xFF00344B),
+        darkPrimaryContainer = Color(0xFF004B6C), darkOnPrimaryContainer = Color(0xFFC4E7FF),
+        darkSecondary = Color(0xFFBAD4F0), darkSecondaryContainer = Color(0xFF3B4955),
+        darkTertiary = Color(0xFFD6BEFF), darkTertiaryContainer = Color(0xFF514463)
+    ),
+    M3Theme(
+        id = "teal", label = "青绿",
+        lightPrimary = Color(0xFF00696D), lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFF9CF1F3), lightOnPrimaryContainer = Color(0xFF002022),
+        lightSecondary = Color(0xFF4A6363), lightSecondaryContainer = Color(0xFFCCE8E7),
+        lightTertiary = Color(0xFF4D6176), lightTertiaryContainer = Color(0xFFD3E5FF),
+        darkPrimary = Color(0xFF80D8DC), darkOnPrimary = Color(0xFF003638),
+        darkPrimaryContainer = Color(0xFF004F52), darkOnPrimaryContainer = Color(0xFF9CF1F3),
+        darkSecondary = Color(0xFFB0CCCB), darkSecondaryContainer = Color(0xFF334B4B),
+        darkTertiary = Color(0xFFB3C9E8), darkTertiaryContainer = Color(0xFF35485C)
+    ),
+    M3Theme(
+        id = "amber", label = "暖橙",
+        lightPrimary = Color(0xFF8C5000), lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFFFDDB9), lightOnPrimaryContainer = Color(0xFF2D1600),
+        lightSecondary = Color(0xFF73593A), lightSecondaryContainer = Color(0xFFFFDDB9),
+        lightTertiary = Color(0xFF8B5155), lightTertiaryContainer = Color(0xFFFFDAD8),
+        darkPrimary = Color(0xFFFFB973), darkOnPrimary = Color(0xFF4C2800),
+        darkPrimaryContainer = Color(0xFF6B3C00), darkOnPrimaryContainer = Color(0xFFFFDDB9),
+        darkSecondary = Color(0xFFE2C098), darkSecondaryContainer = Color(0xFF5B4228),
+        darkTertiary = Color(0xFFF2B2B5), darkTertiaryContainer = Color(0xFF703B3F)
+    )
+)
+
+fun schemeFor(themeId: String, dark: Boolean): ColorScheme {
+    val t = M3Themes.firstOrNull { it.id == themeId } ?: M3Themes.first()
+    return if (dark) DarkColors.copy(
+        primary = t.darkPrimary, onPrimary = t.darkOnPrimary,
+        primaryContainer = t.darkPrimaryContainer, onPrimaryContainer = t.darkOnPrimaryContainer,
+        secondary = t.darkSecondary, secondaryContainer = t.darkSecondaryContainer,
+        tertiary = t.darkTertiary, tertiaryContainer = t.darkTertiaryContainer
+    ) else LightColors.copy(
+        primary = t.lightPrimary, onPrimary = t.lightOnPrimary,
+        primaryContainer = t.lightPrimaryContainer, onPrimaryContainer = t.lightOnPrimaryContainer,
+        secondary = t.lightSecondary, secondaryContainer = t.lightSecondaryContainer,
+        tertiary = t.lightTertiary, tertiaryContainer = t.lightTertiaryContainer
+    )
+}
+
 // ---------- 分类 / 币种 / 银行 ----------
 val ExpenseCategories = listOf(
     CategoryInfo("餐饮", Icons.Filled.Restaurant),
@@ -228,6 +314,13 @@ private const val PREFS = "bookkeeper_prefs"
 private const val KEY_ENTRIES = "entries"
 private const val KEY_ACCOUNTS = "accounts"
 private const val KEY_FREQ = "freq_items"
+private const val KEY_THEME = "theme"
+
+private fun loadThemeId(context: Context): String =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_THEME, "violet") ?: "violet"
+
+private fun saveThemeId(context: Context, id: String) =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_THEME, id).apply()
 
 private fun loadEntries(context: Context): MutableList<Entry> {
     val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -361,15 +454,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val dark = androidx.compose.foundation.isSystemInDarkTheme()
-            MaterialTheme(colorScheme = if (dark) DarkColors else LightColors) {
-                AppRoot()
+            val context = LocalContext.current
+            var themeId by remember { mutableStateOf(loadThemeId(context)) }
+            MaterialTheme(colorScheme = schemeFor(themeId, dark)) {
+                AppRoot(
+                    themeId = themeId,
+                    onThemeChange = { id ->
+                        themeId = id
+                        saveThemeId(context, id)
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-fun AppRoot() {
+fun AppRoot(themeId: String, onThemeChange: (String) -> Unit) {
     val context = LocalContext.current
     val entries = remember { mutableStateListOf<Entry>().apply { addAll(loadEntries(context)) } }
     val accounts = remember { mutableStateListOf<Account>().apply { addAll(loadAccounts(context)) } }
@@ -473,7 +574,8 @@ fun AppRoot() {
                             0 -> "记账本"
                             1 -> "收支统计"
                             2 -> "常用商品"
-                            else -> "账户"
+                            3 -> "账户"
+                            else -> "设置"
                         }
                     )
                 },
@@ -521,6 +623,12 @@ fun AppRoot() {
                     icon = { Icon(Icons.Filled.AccountBalanceWallet, contentDescription = "账户") },
                     label = { Text("账户") }
                 )
+                NavigationBarItem(
+                    selected = tab == 4,
+                    onClick = { tab = 4 },
+                    icon = { Icon(Icons.Filled.Settings, contentDescription = "设置") },
+                    label = { Text("设置") }
+                )
             }
         }
     ) { padding ->
@@ -543,12 +651,16 @@ fun AppRoot() {
                     },
                     onEdit = { editingFreq = it }
                 )
-                else -> AccountList(
+                3 -> AccountList(
                     accounts = accounts,
                     onDelete = { id ->
                         accounts.removeAll { it.id == id }
                         persistAccounts()
-                    },
+                    }
+                )
+                4 -> SettingsScreen(
+                    themeId = themeId,
+                    onThemeChange = onThemeChange,
                     onExport = { exportArchive() },
                     onImport = { importArchive(it) }
                 )
