@@ -110,7 +110,7 @@ data class Entry(
 data class Account(
     val id: Long,
     val name: String,
-    val type: String,      // bank / wechat / alipay
+    val type: String,      // bank / wechat / alipay / digitalrmb / yangchengtong
     val bank: String,
     val last4: String,
     val currency: String
@@ -371,8 +371,9 @@ fun ymLabel(ym: String): String {
 
 fun Account.displayName(): String = when (type) {
     "bank" -> if (last4.isNotBlank()) "$bank · 尾号 $last4" else bank
-    "wechat" -> name
-    "alipay" -> name
+    "wechat" -> name.ifBlank { "微信零钱" }
+    "alipay" -> name.ifBlank { "支付宝余额" }
+    "digitalrmb" -> name.ifBlank { "数字人民币" }
     "yangchengtong" -> name.ifBlank { "羊城通" }
     else -> name
 }
@@ -867,4 +868,3 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
         )
     }
 }
-
