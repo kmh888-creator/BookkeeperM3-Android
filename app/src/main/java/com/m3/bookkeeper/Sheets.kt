@@ -161,11 +161,12 @@ fun AccountSheet(onDismiss: () -> Unit, onSave: (Account) -> Unit) {
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FilterChip(selected = type == "bank", onClick = { type = "bank" }, label = { Text("银行卡") })
-                FilterChip(selected = type == "wechat", onClick = { type = "wechat" }, label = { Text("微信") })
+                FilterChip(selected = type == "wechat", onClick = { type = "wechat" }, label = { Text("微信零钱") })
+                FilterChip(selected = type == "alipay", onClick = { type = "alipay" }, label = { Text("支付宝余额") })
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilterChip(selected = type == "alipay", onClick = { type = "alipay" }, label = { Text("支付宝") })
+                FilterChip(selected = type == "digitalrmb", onClick = { type = "digitalrmb" }, label = { Text("数字人民币") })
                 FilterChip(selected = type == "yangchengtong", onClick = { type = "yangchengtong" }, label = { Text("羊城通") })
             }
 
@@ -201,8 +202,9 @@ fun AccountSheet(onDismiss: () -> Unit, onSave: (Account) -> Unit) {
                     label = {
                         Text(
                             when (type) {
-                                "wechat" -> "微信账户名"
-                                "alipay" -> "支付宝账户名"
+                                "wechat" -> "微信零钱名称"
+                                "alipay" -> "支付宝余额名称"
+                                "digitalrmb" -> "数字人民币钱包名称"
                                 "yangchengtong" -> "羊城通卡名"
                                 else -> "账户名"
                             }
