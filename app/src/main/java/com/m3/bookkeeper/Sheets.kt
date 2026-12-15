@@ -169,6 +169,13 @@ fun AccountSheet(onDismiss: () -> Unit, onSave: (Account) -> Unit) {
                 FilterChip(selected = type == "digitalrmb", onClick = { type = "digitalrmb" }, label = { Text("数字人民币") })
                 FilterChip(selected = type == "yangchengtong", onClick = { type = "yangchengtong" }, label = { Text("羊城通") })
             }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilterChip(selected = type == "paypal", onClick = { type = "paypal" }, label = { Text("PayPal") })
+                FilterChip(selected = type == "venmo", onClick = { type = "venmo" }, label = { Text("Venmo") })
+                FilterChip(selected = type == "cashapp", onClick = { type = "cashapp" }, label = { Text("Cash App") })
+                FilterChip(selected = type == "wise", onClick = { type = "wise" }, label = { Text("Wise") })
+            }
 
             Spacer(Modifier.height(20.dp))
 
@@ -206,6 +213,10 @@ fun AccountSheet(onDismiss: () -> Unit, onSave: (Account) -> Unit) {
                                 "alipay" -> "支付宝余额名称"
                                 "digitalrmb" -> "数字人民币钱包名称"
                                 "yangchengtong" -> "羊城通卡名"
+                                "paypal" -> "PayPal 账户名"
+                                "venmo" -> "Venmo 账户名"
+                                "cashapp" -> "Cash App 账户名"
+                                "wise" -> "Wise 账户名"
                                 else -> "账户名"
                             }
                         )
