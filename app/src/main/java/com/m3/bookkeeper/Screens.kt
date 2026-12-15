@@ -406,7 +406,6 @@ private fun DetailRowAccount(label: String, account: Account?, value: String) {
             val painter = account?.let { accountBrandPainter(it) }
             when {
                 painter != null -> Icon(painter, contentDescription = null, modifier = Modifier.size(20.dp), tint = Color.Unspecified)
-                account?.type == "yangchengtong" -> Icon(Icons.Filled.DirectionsBus, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> Icon(Icons.Filled.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(8.dp))

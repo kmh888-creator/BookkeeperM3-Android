@@ -128,8 +128,6 @@ fun AccountRow(account: Account, onDelete: () -> Unit) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     if (brandPainter != null) {
                         Icon(brandPainter, contentDescription = account.type, modifier = Modifier.size(24.dp), tint = Color.Unspecified)
-                    } else if (account.type == "yangchengtong") {
-                        Icon(Icons.Filled.DirectionsBus, contentDescription = "羊城通", modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     } else {
                         Icon(Icons.Filled.AccountBalanceWallet, contentDescription = "银行卡", modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
                     }
@@ -745,3 +743,4 @@ fun EntrySheet(accounts: List<Account>, freqItems: List<FreqItem>, onDismiss: ()
         }
     }
 }
+

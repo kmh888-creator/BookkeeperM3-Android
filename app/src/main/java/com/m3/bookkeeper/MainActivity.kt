@@ -386,6 +386,12 @@ fun Account.displayName(): String = when (type) {
 fun accountBrandPainter(account: Account): Painter? = when (account.type) {
     "wechat" -> painterResource(R.drawable.ic_wechat)
     "alipay" -> painterResource(R.drawable.ic_alipay)
+    "digitalrmb" -> painterResource(R.drawable.ic_digitalrmb)
+    "yangchengtong" -> painterResource(R.drawable.ic_yangchengtong)
+    "paypal" -> painterResource(R.drawable.ic_paypal)
+    "venmo" -> painterResource(R.drawable.ic_venmo)
+    "cashapp" -> painterResource(R.drawable.ic_cashapp)
+    "wise" -> painterResource(R.drawable.ic_wise)
     else -> null
 }
 
@@ -511,7 +517,7 @@ private fun loadFreqItems(context: Context): MutableList<FreqItem> {
             FreqItem(
                 id = o.getLong("id"),
                 name = o.optString("name", ""),
-                category = o.optString("category", ""),
+                category = o.optString("category"),
                 currency = o.optString("currency", "CNY"),
                 amount = o.getDouble("amount"),
                 isIncome = o.getBoolean("isIncome"),
@@ -656,7 +662,7 @@ fun AppRoot(
                 FreqItem(
                     id = base + i,
                     name = f.optString("name", ""),
-                    category = f.optString("category", ""),
+                    category = f.optString("category"),
                     currency = f.optString("currency", "CNY"),
                     amount = f.getDouble("amount"),
                     isIncome = f.getBoolean("isIncome"),
@@ -872,3 +878,4 @@ fun BillList(entries: List<Entry>, accounts: List<Account>, onDelete: (Long) -> 
         )
     }
 }
+
