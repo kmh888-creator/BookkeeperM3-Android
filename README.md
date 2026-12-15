@@ -20,9 +20,10 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 | v7.0 | [v7.0](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.0) | `BookkeeperM3-Android-v7.0.apk` | 个性化新增风格切换（Material 3 / MiuiX）；切到 MiuiX 后隐藏 M3 色板，只留风格切换 |
 | v7.1 | [v7.1](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.1) | `BookkeeperM3-Android-v7.1.apk` | 记账页常用商品收成紧凑下拉；选中后其余记账项隐藏，只留付款方式（下拉，默认第一个账户） |
 | v7.2 | [v7.2](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.2) | `BookkeeperM3-Android-v7.2.apk` | 读取系统日期，每月结余按月重置；新增历史月份板块（显示年月与结余），点进只读月份明细，不可更改 |
-| v7.3 | [v7.3](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.3) | `BookkeeperM3-Android-v7.3.apk` | 账单页顶部「本月结余」卡片变为账单存档入口：点它弹出年月列表（本月标注），点某月看当月只读收支明细，再点条目看只读明细，全部不可改动（最新） |
+| v7.3 | [v7.3](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.3) | `BookkeeperM3-Android-v7.3.apk` | 账单页顶部「本月结余」卡片变为账单存档入口：点它弹出年月列表（本月标注），点某月看当月只读收支明细，再点条目看只读明细，全部不可改动 |
+| v7.4 | [v7.4](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.4) | `BookkeeperM3-Android-v7.4.apk` | 账户新增微信零钱、支付宝余额、数字人民币钱包 |
 
-> 想要最新功能直接装 v7.3；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
+> 想要最新功能直接装 v7.4；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
 
 ## 功能
 
@@ -30,7 +31,7 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 - **常用商品**：把常买的东西存成模板，记账页以紧凑下拉呈现；选中后其余记账项隐藏，只留付款方式（默认第一个账户），一键带入；长按可修改模板
 - **账单详情**：点任意一笔查看完整信息，支付方式带微信 / 支付宝品牌图标
 - **按月结余**：读取系统日期，每月结余按月重置；账单页列出历史月份（年月 + 收支与结余），点进只读月份明细，只能查看、不能改动
-- **账户**：现金、银行卡（可选银行、尾号）、微信、支付宝、羊城通，支持多币种
+- **账户**：银行卡（可选银行、尾号）、微信零钱、支付宝余额、数字人民币钱包、羊城通，支持多币种
 - **归档**：导出的 `.m3bk` 文件可在另一台装了本 App 的设备上导入，合并读取全部账目、账户与常用商品
 - **设置**：个性化顶部切换界面风格（Material 3 / MiuiX）；选 Material 3 时可换配色（紫罗兰/海蓝/青绿/暖橙），背景与表面色随主题一起变色；选 MiuiX 后使用自带 HyperOS 色板、隐藏 M3 色板；归档导出/导入；关于含版本号与 GitHub 仓库
 
