@@ -110,7 +110,7 @@ data class Entry(
 data class Account(
     val id: Long,
     val name: String,
-    val type: String,      // bank / wechat / alipay / digitalrmb / yangchengtong
+    val type: String,      // bank / wechat / alipay / digitalrmb / yangchengtong / paypal / venmo / cashapp / wise
     val bank: String,
     val last4: String,
     val currency: String
@@ -375,6 +375,10 @@ fun Account.displayName(): String = when (type) {
     "alipay" -> name.ifBlank { "支付宝余额" }
     "digitalrmb" -> name.ifBlank { "数字人民币" }
     "yangchengtong" -> name.ifBlank { "羊城通" }
+    "paypal" -> name.ifBlank { "PayPal 余额" }
+    "venmo" -> name.ifBlank { "Venmo" }
+    "cashapp" -> name.ifBlank { "Cash App" }
+    "wise" -> name.ifBlank { "Wise" }
     else -> name
 }
 
@@ -507,7 +511,7 @@ private fun loadFreqItems(context: Context): MutableList<FreqItem> {
             FreqItem(
                 id = o.getLong("id"),
                 name = o.optString("name", ""),
-                category = o.optString("category"),
+                category = o.optString("category", ""),
                 currency = o.optString("currency", "CNY"),
                 amount = o.getDouble("amount"),
                 isIncome = o.getBoolean("isIncome"),
@@ -652,7 +656,7 @@ fun AppRoot(
                 FreqItem(
                     id = base + i,
                     name = f.optString("name", ""),
-                    category = f.optString("category"),
+                    category = f.optString("category", ""),
                     currency = f.optString("currency", "CNY"),
                     amount = f.getDouble("amount"),
                     isIncome = f.getBoolean("isIncome"),
