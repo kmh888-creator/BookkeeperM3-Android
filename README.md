@@ -23,8 +23,9 @@ Material 3 风格记账本，Jetpack Compose + Material 3 原生组件，无第�
 | v7.3 | [v7.3](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.3) | `BookkeeperM3-Android-v7.3.apk` | 账单页顶部「本月结余」卡片变为账单存档入口：点它弹出年月列表（本月标注），点某月看当月只读收支明细，再点条目看只读明细，全部不可改动 |
 | v7.4 | [v7.4](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.4) | `BookkeeperM3-Android-v7.4.apk` | 账户新增微信零钱、支付宝余额、数字人民币钱包 |
 | v7.5 | [v7.5](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.5) | `BookkeeperM3-Android-v7.5.apk` | 账户新增境外钱包：PayPal、Venmo、Cash App、Wise |
+| v7.6 | [v7.6](https://github.com/kmh888-creator/BookkeeperM3-Android/releases/tag/v7.6) | `BookkeeperM3-Android-v7.6.apk` | 账户图标全部换成官方品牌图形（微信零钱、支付宝余额、数字人民币、羊城通、PayPal、Venmo、Cash App、Wise），网络真图素材，非手绘 |
 
-> 想要最新功能直接装 v7.5；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
+> 想要最新功能直接装 v7.6；想看某个历史版本的原始安装包，进对应版本的 Release 下载即可。
 
 ## 功能
 
